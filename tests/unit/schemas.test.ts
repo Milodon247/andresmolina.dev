@@ -56,6 +56,16 @@ describe('projectSchema', () => {
     expect(projectSchema.parse(valid).featured).toBe(false);
   });
 
+  it('accepts a start year only on ongoing (undated) projects', () => {
+    expect(projectSchema.safeParse({ title: 'Side project', summary: 'Short', since: 2026 }).success).toBe(
+      true,
+    );
+    expect(projectSchema.safeParse({ ...valid, since: 2026 }).success).toBe(false);
+    expect(projectSchema.safeParse({ title: 'Side project', summary: 'Short', since: 26 }).success).toBe(
+      false,
+    );
+  });
+
   it('accepts an ongoing project without date but validates a date when present', () => {
     expect(projectSchema.safeParse({ title: 'Site', summary: 'Short summary' }).success).toBe(true);
     expect(projectSchema.safeParse({ ...valid, date: '2026-13' }).success).toBe(false);
@@ -125,6 +135,20 @@ describe('profileSchema', () => {
   it('rejects an invalid email', () => {
     const profile = readJson('src/content/profile/profile.json') as Record<string, unknown>[];
     expect(profileSchema.safeParse({ ...profile[0], email: 'not-an-email' }).success).toBe(false);
+  });
+
+  it('requires exactly one {link} per language and an https URL in the about note', () => {
+    const profile = readJson('src/content/profile/profile.json') as Record<string, unknown>[];
+    const note = (text: { en: string; es: string }, url = 'https://example.com/') => ({
+      ...profile[0],
+      aboutNote: { text, linkText: 'Site', url },
+    });
+    expect(profileSchema.safeParse(note({ en: 'At {link}.', es: 'En {link}.' })).success).toBe(true);
+    expect(profileSchema.safeParse(note({ en: 'At {link}.', es: 'Sin enlace.' })).success).toBe(false);
+    expect(profileSchema.safeParse(note({ en: '{link} and {link}', es: 'En {link}.' })).success).toBe(false);
+    expect(
+      profileSchema.safeParse(note({ en: 'At {link}.', es: 'En {link}.' }, 'http://example.com/')).success,
+    ).toBe(false);
   });
 });
 

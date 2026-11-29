@@ -1,6 +1,7 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import type { Locale } from '@/i18n/config';
 import { compareYearMonthDesc } from './dates';
+import { compareProjects } from './project-order';
 import { assertTranslationParity, splitLocaleId } from './locale-entries';
 
 type LocalizedCollection = 'experience' | 'projects';
@@ -31,8 +32,7 @@ export async function getExperience(locale: Locale): Promise<CollectionEntry<'ex
 
 export async function getProjects(locale: Locale): Promise<CollectionEntry<'projects'>[]> {
   const entries = await getLocalized('projects', locale);
-  // Ongoing (undated) projects first, then newest first.
-  return entries.sort((a, b) => compareYearMonthDesc(a.data.date ?? '9999-12', b.data.date ?? '9999-12'));
+  return entries.sort((a, b) => compareProjects(a.data, b.data));
 }
 
 export async function getCertifications(): Promise<CollectionEntry<'certifications'>[]> {

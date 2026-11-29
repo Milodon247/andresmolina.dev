@@ -30,6 +30,19 @@ export const profileSchema = z.object({
     en: z.array(z.string().trim().min(1)).min(1),
     es: z.array(z.string().trim().min(1)).min(1),
   }),
+  /**
+   * Optional closing line of "About me" with one link, e.g. a side project. Each text contains
+   * `{link}` exactly once; it is replaced by `linkText` linking to `url`.
+   */
+  aboutNote: z
+    .object({
+      text: localized.refine((t) => t.en.split('{link}').length === 2 && t.es.split('{link}').length === 2, {
+        message: 'Each text must contain {link} exactly once',
+      }),
+      linkText: z.string().trim().min(1),
+      url: httpsUrl,
+    })
+    .optional(),
   email: z.email(),
   links: z
     .array(
@@ -58,16 +71,23 @@ export const experienceSchema = z
     path: ['end'],
   });
 
-export const projectSchema = z.object({
-  title: z.string().trim().min(1),
-  summary: z.string().trim().min(1).max(200),
-  // Omit `date` for ongoing work: undated projects are listed first.
-  date: yearMonth.optional(),
-  featured: z.boolean().default(false),
-  repoUrl: httpsUrl.optional(),
-  siteUrl: httpsUrl.optional(),
-  technologies,
-});
+export const projectSchema = z
+  .object({
+    title: z.string().trim().min(1),
+    summary: z.string().trim().min(1).max(200),
+    // Omit `date` for ongoing work: undated projects are listed first.
+    date: yearMonth.optional(),
+    /** Start year of an ongoing project, shown as "2026 – Ongoing". Only for undated projects. */
+    since: z.number().int().min(2000).max(2100).optional(),
+    featured: z.boolean().default(false),
+    repoUrl: httpsUrl.optional(),
+    siteUrl: httpsUrl.optional(),
+    technologies,
+  })
+  .refine((p) => p.since === undefined || p.date === undefined, {
+    message: '`since` is only for ongoing (undated) projects',
+    path: ['since'],
+  });
 
 /** Certifications are listed by `order` (most relevant first); dates are optional. */
 export const certificationSchema = z

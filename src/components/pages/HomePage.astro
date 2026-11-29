@@ -2,6 +2,7 @@
 import ProjectCard from '@/components/cv/ProjectCard.astro';
 import Icon from '@/components/ui/Icon.astro';
 import ToolCarousel from '@/components/cv/ToolCarousel.astro';
+import ExternalLink from '@/components/ui/ExternalLink.astro';
 import { site } from '@/config/site';
 import { localeMeta, type Locale } from '@/i18n/config';
 import { pathFor } from '@/i18n/routes';
@@ -17,6 +18,10 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 const profile = await getProfile();
 const skills = await getSkills();
+const note = profile.aboutNote;
+const [noteBefore = '', noteAfter = ''] = note ? note.text[locale].split('{link}') : [];
+const aboutNote = note && { url: note.url, linkText: note.linkText, before: noteBefore, after: noteAfter };
+
 const featured = (await getProjects(locale)).filter((p) => p.data.featured).slice(0, 2);
 
 const structuredData = {
@@ -28,6 +33,8 @@ const structuredData = {
   email: `mailto:${profile.email}`,
   sameAs: profile.links.map((l) => l.url),
   knowsLanguage: Object.values(localeMeta).map((m) => m.htmlLang),
+  // A side project the person runs (schema.org Person.brand), without the referral parameters.
+  ...(note && { brand: { '@type': 'Brand', name: note.linkText, url: `${new URL(note.url).origin}/` } }),
 };
 ---
 
@@ -76,6 +83,15 @@ const structuredData = {
       {profile.about[locale].map((paragraph) => (
         <p>{paragraph}</p>
       ))}
+      {aboutNote && (
+        <p>
+          {aboutNote.before}
+          <ExternalLink href={aboutNote.url} locale={locale}>
+            {aboutNote.linkText}
+          </ExternalLink>
+          {aboutNote.after}
+        </p>
+      )}
     </div>
   </section>
 
