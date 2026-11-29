@@ -30,6 +30,14 @@
         "Llevo 10 años en TI y ciberseguridad. He respondido a incidentes graves, he dirigido investigaciones y he trabajado con la alta dirección en IAM, SOC y cumplimiento normativo (ISO 27001, SOX). Soy CISSP, con experiencia práctica en arquitectura de seguridad cloud y gestión de vulnerabilidades."
       ]
     },
+    "aboutNote": {
+      "text": {
+        "en": "I also teach English to Spanish-speaking IT professionals at {link}.",
+        "es": "Además, enseño inglés a profesionales de TI hispanohablantes en {link}."
+      },
+      "linkText": "Ingles4IT",
+      "url": "https://ingles4it.com/?utm_source=andresmolina.dev&utm_medium=referral"
+    },
     "email": "hello@andresmolina.dev",
     "links": [
       {

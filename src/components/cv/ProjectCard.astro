@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { project, locale, headingLevel: Heading = 'h2', withBody = false } = Astro.props;
-const { title, summary, date, repoUrl, siteUrl, technologies } = project.data;
+const { title, summary, date, since, repoUrl, siteUrl, technologies } = project.data;
 const t = useTranslations(locale);
 ---
 
@@ -25,7 +25,13 @@ const t = useTranslations(locale);
   <div>
     <Heading class="text-xl font-semibold tracking-tight">{title}</Heading>
     <p class="mt-1 text-sm text-muted">
-      {date ? <time datetime={date}>{formatYearMonth(date, locale)}</time> : t.projects.ongoing}
+      {date ? (
+        <time datetime={date}>{formatYearMonth(date, locale)}</time>
+      ) : since ? (
+        `${String(since)} – ${t.projects.ongoing}`
+      ) : (
+        t.projects.ongoing
+      )}
     </p>
   </div>
   <p class="leading-relaxed">{summary}</p>
