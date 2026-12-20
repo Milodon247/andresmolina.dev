@@ -44,3 +44,8 @@ export async function getSkills(): Promise<CollectionEntry<'skills'>[]> {
   const entries = await getCollection('skills');
   return entries.sort((a, b) => a.data.order - b.data.order);
 }
+
+export async function getSdlcStages(): Promise<CollectionEntry<'sdlc'>[]> {
+  const entries = await getCollection('sdlc');
+  return entries.sort((a, b) => a.data.order - b.data.order);
+}

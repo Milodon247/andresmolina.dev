@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens. Light values live in @theme; dark values override the same custom properties
- * under prefers-color-scheme, so every utility (bg-bg, text-muted, …) adapts without JS.
+ * Design tokens. The neon dark values in @theme are the default; the light values apply only while
+ * the theme switch is on, so every utility (bg-bg, text-muted, …) adapts without JS.
  * All text/background pairs meet WCAG 2.2 AA (4.5:1) in both schemes.
  */
 /*
@@ -22,86 +22,69 @@
   --font-sans:
     'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
+  /* Neon dark: the default scheme, whatever the system preference. */
+  --color-bg: #060a13;
+  --color-surface: #0c1424;
+  --color-fg: #e6edf7;
+  --color-muted: #9aabc6;
+  --color-border: #1f2d47;
+  --color-accent: #22d3ee;
+  --color-accent-strong: #67e8f9;
+  --color-on-accent: #04202a;
+  --color-neon-green: #34d399;
+  --color-neon-violet: #a78bfa;
+}
+
+/*
+ * Manual switch (ThemeToggle.astro, no JavaScript): when its checkbox is checked, the page uses the
+ * light scheme. Both token lists define the same names (enforced by tests/unit/theme-tokens.test.ts).
+ */
+:root:has(#theme-toggle:checked) {
+  color-scheme: light;
   --color-bg: #ffffff;
   --color-surface: #f8fafc;
   --color-fg: #0f172a;
   --color-muted: #475569;
   --color-border: #cbd5e1;
-  --color-accent: #0f766e;
-  --color-accent-strong: #115e59;
+  --color-accent: #0e7490;
+  --color-accent-strong: #155e75;
   --color-on-accent: #ffffff;
+  --color-neon-green: #047857;
+  --color-neon-violet: #6d28d9;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0b1120;
-    --color-surface: #111a2e;
-    --color-fg: #e2e8f0;
-    --color-muted: #94a3b8;
-    --color-border: #334155;
-    --color-accent: #5eead4;
-    --color-accent-strong: #99f6e4;
-    --color-on-accent: #042f2e;
-  }
+.theme-toggle-moon,
+:root:has(#theme-toggle:checked) .theme-toggle-sun {
+  display: none;
 }
-
-/*
- * Manual switch (ThemeToggle.astro, no JavaScript): when its checkbox is checked, the page uses the
- * scheme opposite to the system one. The token lists repeat the two blocks above exactly
- * (enforced by tests/unit/theme-tokens.test.ts).
- */
-@media (prefers-color-scheme: light) {
-  :root:has(#theme-toggle:checked) {
-    color-scheme: dark;
-    --color-bg: #0b1120;
-    --color-surface: #111a2e;
-    --color-fg: #e2e8f0;
-    --color-muted: #94a3b8;
-    --color-border: #334155;
-    --color-accent: #5eead4;
-    --color-accent-strong: #99f6e4;
-    --color-on-accent: #042f2e;
-  }
-  .theme-toggle-sun,
-  :root:has(#theme-toggle:checked) .theme-toggle-moon {
-    display: none;
-  }
-  :root:has(#theme-toggle:checked) .theme-toggle-sun {
-    display: block;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:has(#theme-toggle:checked) {
-    color-scheme: light;
-    --color-bg: #ffffff;
-    --color-surface: #f8fafc;
-    --color-fg: #0f172a;
-    --color-muted: #475569;
-    --color-border: #cbd5e1;
-    --color-accent: #0f766e;
-    --color-accent-strong: #115e59;
-    --color-on-accent: #ffffff;
-  }
-  .theme-toggle-moon,
-  :root:has(#theme-toggle:checked) .theme-toggle-sun {
-    display: none;
-  }
-  :root:has(#theme-toggle:checked) .theme-toggle-moon {
-    display: block;
-  }
+:root:has(#theme-toggle:checked) .theme-toggle-moon {
+  display: block;
 }
 
 @layer base {
   html {
-    color-scheme: light dark;
+    color-scheme: dark;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
 
   body {
     @apply bg-bg font-sans text-fg antialiased;
+    /* Neon backdrop: a soft glow at the top and a faint grid, both from the theme tokens. */
+    background-image:
+      radial-gradient(
+        60rem 28rem at 50% -8rem,
+        color-mix(in srgb, var(--color-accent) 14%, transparent),
+        transparent
+      ),
+      linear-gradient(color-mix(in srgb, var(--color-border) 40%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-border) 40%, transparent) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      48px 48px,
+      48px 48px;
+    background-repeat: no-repeat, repeat, repeat;
   }
 
   a {
@@ -121,6 +104,144 @@
 }
 
 @layer components {
+  /* Cards with a neon edge that lights up on hover. */
+  .neon-card {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 8%, transparent);
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .neon-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    box-shadow: 0 0 24px color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+  .neon-title {
+    text-shadow: 0 0 28px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+
+  /*
+   * SDLC pipeline (SdlcPipeline.astro): a vertical timeline on small screens, a row of seven
+   * glowing nodes from md up. Connectors are a dashed line plus a moving dot (background layers).
+   */
+  .sdlc-pipeline {
+    display: grid;
+    gap: 2rem;
+  }
+  .sdlc-tone-green {
+    --tone: var(--color-neon-green);
+  }
+  .sdlc-tone-cyan {
+    --tone: var(--color-accent);
+  }
+  .sdlc-tone-violet {
+    --tone: var(--color-neon-violet);
+  }
+  .sdlc-stage {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .sdlc-node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent);
+    border-radius: 9999px;
+    background: var(--color-surface);
+    color: var(--tone);
+    box-shadow:
+      0 0 18px color-mix(in srgb, var(--tone) 40%, transparent),
+      inset 0 0 12px color-mix(in srgb, var(--tone) 22%, transparent);
+  }
+  .sdlc-node::before,
+  .sdlc-node::after {
+    position: absolute;
+    border-radius: 9999px;
+    content: '';
+  }
+  .sdlc-node::before {
+    inset: -7px;
+    border: 2px solid transparent;
+    border-top-color: var(--tone);
+    border-right-color: color-mix(in srgb, var(--tone) 45%, transparent);
+  }
+  .sdlc-node::after {
+    inset: -1px;
+    border: 1px solid var(--tone);
+    opacity: 0;
+  }
+  .sdlc-stage:not(:last-child)::after {
+    position: absolute;
+    top: 4.25rem;
+    bottom: -1.75rem;
+    left: calc(1.75rem - 4px);
+    width: 8px;
+    background:
+      radial-gradient(circle, var(--tone) 0 3px, transparent 3.5px) 50% 0 / 8px 8px no-repeat,
+      repeating-linear-gradient(
+          to bottom,
+          color-mix(in srgb, var(--tone) 55%, transparent) 0 6px,
+          transparent 6px 12px
+        )
+        50% 0 / 2px 100% no-repeat;
+    content: '';
+  }
+  .sdlc-text {
+    min-width: 0;
+    padding-top: 0.25rem;
+  }
+  .sdlc-name {
+    color: var(--tone);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .sdlc-control {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .sdlc-tools {
+    margin-top: 0.25rem;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  @media (min-width: 48rem) {
+    .sdlc-pipeline {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .sdlc-stage {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .sdlc-stage:not(:last-child)::after {
+      top: calc(1.75rem - 4px);
+      right: calc(-50% - 0.5rem + 2.5rem);
+      bottom: auto;
+      left: calc(50% + 2.5rem);
+      width: auto;
+      height: 8px;
+      background:
+        radial-gradient(circle, var(--tone) 0 3px, transparent 3.5px) 0 50% / 8px 8px no-repeat,
+        repeating-linear-gradient(
+            to right,
+            color-mix(in srgb, var(--tone) 55%, transparent) 0 6px,
+            transparent 6px 12px
+          )
+          0 50% / 100% 2px no-repeat;
+    }
+  }
+
   /* Body of Markdown entries (experience highlights, project descriptions). */
   .cv-prose {
     @apply leading-relaxed text-fg;
@@ -177,7 +298,77 @@
   }
 }
 
+@keyframes sdlc-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes sdlc-pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes sdlc-flow-y {
+  to {
+    background-position:
+      50% 100%,
+      50% 0;
+  }
+}
+
+@keyframes sdlc-flow-x {
+  to {
+    background-position:
+      100% 50%,
+      0 50%;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .sdlc-node::before {
+    animation: sdlc-spin 3.5s linear infinite;
+  }
+  .sdlc-node::after {
+    animation: sdlc-pulse 2.8s ease-out infinite;
+  }
+  .sdlc-stage:not(:last-child)::after {
+    animation: sdlc-flow-y 2.2s linear infinite;
+  }
+  @media (min-width: 48rem) {
+    .sdlc-stage:not(:last-child)::after {
+      animation-name: sdlc-flow-x;
+    }
+  }
+  .sdlc-stage:nth-child(2) .sdlc-node::after,
+  .sdlc-stage:nth-child(2)::after {
+    animation-delay: 0.3s;
+  }
+  .sdlc-stage:nth-child(3) .sdlc-node::after,
+  .sdlc-stage:nth-child(3)::after {
+    animation-delay: 0.6s;
+  }
+  .sdlc-stage:nth-child(4) .sdlc-node::after,
+  .sdlc-stage:nth-child(4)::after {
+    animation-delay: 0.9s;
+  }
+  .sdlc-stage:nth-child(5) .sdlc-node::after,
+  .sdlc-stage:nth-child(5)::after {
+    animation-delay: 1.2s;
+  }
+  .sdlc-stage:nth-child(6) .sdlc-node::after,
+  .sdlc-stage:nth-child(6)::after {
+    animation-delay: 1.5s;
+  }
+  .sdlc-stage:nth-child(7) .sdlc-node::after {
+    animation-delay: 1.8s;
+  }
   .tool-carousel-track {
     animation: tool-carousel 50s linear infinite;
   }

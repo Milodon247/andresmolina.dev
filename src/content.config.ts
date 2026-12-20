@@ -5,6 +5,7 @@ import {
   experienceSchema,
   profileSchema,
   projectSchema,
+  sdlcStageSchema,
   skillGroupSchema,
 } from '@/content/schemas';
 
@@ -33,4 +34,9 @@ const skills = defineCollection({
   schema: skillGroupSchema,
 });
 
-export const collections = { profile, experience, projects, certifications, skills };
+const sdlc = defineCollection({
+  loader: file('src/content/sdlc/sdlc.json'),
+  schema: sdlcStageSchema,
+});
+
+export const collections = { profile, experience, projects, certifications, skills, sdlc };

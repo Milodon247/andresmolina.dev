@@ -29,7 +29,7 @@ const certifications = await getCertifications();
       const { name, acronym, issuer, issued, expires, credentialId, verifyUrl } = cert.data;
       return (
         <li>
-          <article class="flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-6">
+          <article class="neon-card flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-6">
             <div class="flex items-start gap-3">
               <Icon name="shield" class="mt-1 size-6 shrink-0 text-accent" />
               <div>

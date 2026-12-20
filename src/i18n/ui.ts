@@ -13,6 +13,8 @@ interface UiStrings {
   home: {
     aboutHeading: string;
     skillsHeading: string;
+    sdlcHeading: string;
+    sdlcIntro: string;
     /** Accessible name of the logo carousel list. */
     toolsLabel: string;
     /** Label of the CSS-only control that pauses the logo carousel (WCAG 2.2.2). */
@@ -105,6 +107,9 @@ const en: UiStrings = {
   home: {
     aboutHeading: 'About me',
     skillsHeading: 'Skills',
+    sdlcHeading: 'Security built into every stage',
+    sdlcIntro:
+      'The DevSecOps controls I put into the software delivery lifecycle, from the first idea to production.',
     toolsLabel: 'Tools and platforms I work with',
     pauseAnimation: 'Pause animation',
     highlightsHeading: 'Featured projects',
@@ -195,6 +200,9 @@ const es: UiStrings = {
   home: {
     aboutHeading: 'Sobre mí',
     skillsHeading: 'Habilidades',
+    sdlcHeading: 'Seguridad en cada etapa',
+    sdlcIntro:
+      'Los controles DevSecOps que integro en el ciclo de entrega de software, desde la primera idea hasta producción.',
     toolsLabel: 'Herramientas y plataformas con las que trabajo',
     pauseAnimation: 'Pausar animación',
     highlightsHeading: 'Proyectos destacados',

@@ -106,6 +106,17 @@ export const certificationSchema = z
     path: ['expires'],
   });
 
+/** A stage of the SDLC diagram on the home page, with the security control applied there. */
+export const sdlcStageSchema = z.object({
+  order: z.number().int().nonnegative(),
+  icon: z.enum(iconNames),
+  /** Neon colour of the node: green (plan, code), cyan (build to release), violet (deploy, operate). */
+  tone: z.enum(['green', 'cyan', 'violet']),
+  name: localized,
+  control: localized,
+  tools: z.array(z.string().trim().min(1)).min(1),
+});
+
 /** A skill is either a language-neutral term ("Terraform") or a phrase translated per locale. */
 const skillItem = z.union([z.string().trim().min(1), localized]);
 

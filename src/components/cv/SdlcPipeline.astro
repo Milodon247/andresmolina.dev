@@ -1,0 +1,40 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { Locale } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import { getSdlcStages } from '@/lib/content';
+
+/**
+ * The DevSecOps controls along the SDLC, from src/content/sdlc. Semantically an ordered list; the
+ * neon nodes, connectors and moving "packets" are CSS only (global.css), so there is no script,
+ * nothing inline, and nothing moves with prefers-reduced-motion.
+ */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const stages = await getSdlcStages();
+---
+
+<section aria-labelledby="sdlc-heading" class="border-t border-border py-12">
+  <h2 id="sdlc-heading" class="text-2xl font-bold tracking-tight">
+    {t.home.sdlcHeading}
+  </h2>
+  <p class="mt-2 max-w-2xl text-muted">{t.home.sdlcIntro}</p>
+  <ol class="sdlc-pipeline mt-10">
+    {stages.map((stage) => (
+      <li class:list={['sdlc-stage', `sdlc-tone-${stage.data.tone}`]}>
+        <span class="sdlc-node" aria-hidden="true">
+          <Icon name={stage.data.icon} class="size-6" />
+        </span>
+        <div class="sdlc-text">
+          <h3 class="sdlc-name">{stage.data.name[locale]}</h3>
+          <p class="sdlc-control">{stage.data.control[locale]}</p>
+          <p class="sdlc-tools">{stage.data.tools.join(' · ')}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

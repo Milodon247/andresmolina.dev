@@ -2,6 +2,7 @@
 import ProjectCard from '@/components/cv/ProjectCard.astro';
 import Icon from '@/components/ui/Icon.astro';
 import ToolCarousel from '@/components/cv/ToolCarousel.astro';
+import SdlcPipeline from '@/components/cv/SdlcPipeline.astro';
 import ExternalLink from '@/components/ui/ExternalLink.astro';
 import { site } from '@/config/site';
 import { localeMeta, type Locale } from '@/i18n/config';
@@ -46,7 +47,7 @@ const structuredData = {
   structuredData={structuredData}
 >
   <section aria-labelledby="hero-heading" class="pb-14">
-    <h1 id="hero-heading" class="text-4xl font-bold tracking-tight text-balance md:text-5xl">
+    <h1 id="hero-heading" class="neon-title text-4xl font-bold tracking-tight text-balance md:text-5xl">
       {profile.name}
     </h1>
     <p class="mt-3 text-xl font-medium text-accent">{profile.headline[locale]}</p>
@@ -75,6 +76,8 @@ const structuredData = {
     </div>
   </section>
 
+  <SdlcPipeline locale={locale} />
+
   <section aria-labelledby="about-heading" class="border-t border-border py-12">
     <h2 id="about-heading" class="text-2xl font-bold tracking-tight">
       {t.home.aboutHeading}
@@ -102,7 +105,7 @@ const structuredData = {
     <ToolCarousel skills={skills} locale={locale} />
     <div class="mt-8 grid gap-5 sm:grid-cols-2">
       {skills.map((group) => (
-        <div class="skill-card rounded-xl border border-border bg-surface p-5 hover:border-accent motion-safe:transition-[translate,border-color] motion-safe:hover:-translate-y-1">
+        <div class="skill-card neon-card rounded-xl border border-border bg-surface p-5 hover:border-accent motion-safe:transition-[translate,border-color] motion-safe:hover:-translate-y-1">
           <div class="flex items-center gap-3">
             <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent">
               <Icon name={group.data.icon} class="size-5" />
