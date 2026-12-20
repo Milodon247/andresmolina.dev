@@ -16,7 +16,8 @@
         "en": "Policy as code",
         "es": "Políticas como código"
       },
-      "REST APIs, Postman"
+      "REST APIs, Postman",
+      "OX Security (ASPM)"
     ],
     "tools": [
       {
@@ -37,6 +38,9 @@
       },
       {
         "name": "Azure DevOps"
+      },
+      {
+        "name": "OX Security"
       },
       {
         "name": "Docker",

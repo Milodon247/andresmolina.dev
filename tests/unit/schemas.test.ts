@@ -5,6 +5,7 @@ import {
   experienceSchema,
   profileSchema,
   projectSchema,
+  sdlcStageSchema,
   skillGroupSchema,
 } from '@/content/schemas';
 
@@ -113,7 +114,7 @@ describe('skillGroupSchema', () => {
   });
 
   it('requires a known category icon', () => {
-    expect(skillGroupSchema.safeParse({ ...group, icon: 'rocket' }).success).toBe(false);
+    expect(skillGroupSchema.safeParse({ ...group, icon: 'rocketship' }).success).toBe(false);
     expect(skillGroupSchema.safeParse({ ...group, icon: undefined }).success).toBe(false);
   });
 
@@ -157,6 +158,7 @@ describe('content JSON files', () => {
     ['src/content/profile/profile.json', profileSchema],
     ['src/content/certifications/certifications.json', certificationSchema],
     ['src/content/skills/skills.json', skillGroupSchema],
+    ['src/content/sdlc/sdlc.json', sdlcStageSchema],
   ] as const)('%s matches its schema and has unique ids', (path, schema) => {
     const entries = readJson(path) as { id: string }[];
     expect(entries.length).toBeGreaterThan(0);
@@ -165,5 +167,26 @@ describe('content JSON files', () => {
       const result = schema.safeParse(entry);
       expect(result.error?.issues ?? [], `entry "${entry.id}"`).toEqual([]);
     }
+  });
+});
+
+describe('sdlcStageSchema', () => {
+  const stage = {
+    order: 1,
+    icon: 'map',
+    tone: 'green',
+    name: { en: 'Plan', es: 'Planificar' },
+    control: { en: 'Threat modeling', es: 'Modelado de amenazas' },
+    tools: ['OWASP pytm'],
+  };
+
+  it('accepts a stage with a known icon and tone', () => {
+    expect(sdlcStageSchema.safeParse(stage).success).toBe(true);
+  });
+
+  it('rejects unknown tones, unknown icons and stages without tools', () => {
+    expect(sdlcStageSchema.safeParse({ ...stage, tone: 'red' }).success).toBe(false);
+    expect(sdlcStageSchema.safeParse({ ...stage, icon: 'rocketship' }).success).toBe(false);
+    expect(sdlcStageSchema.safeParse({ ...stage, tools: [] }).success).toBe(false);
   });
 });

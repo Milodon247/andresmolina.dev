@@ -2,9 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The CSS-only theme switch repeats the light and dark color tokens. If a color changes in one
- * place and not in the other, the switched page would differ from the system scheme (and could
- * break contrast), so the four lists must stay identical in pairs.
+ * The site is neon dark by default and light only while the CSS-only theme switch is on. Both token
+ * lists must define the same colours, or the switched page would mix the two schemes.
  */
 const css = readFileSync('src/styles/global.css', 'utf8');
 
@@ -16,32 +15,23 @@ function tokens(block: string): Record<string, string> {
   return Object.fromEntries(entries);
 }
 
-function blockAfter(marker: string): string {
-  const start = css.indexOf(marker);
-  if (start === -1) throw new Error(`Not found in global.css: ${marker}`);
+function blockAt(start: number): string {
+  if (start === -1) throw new Error('Block not found in global.css');
   return css.slice(start, css.indexOf('}', start));
 }
 
-const light = tokens(blockAfter('@theme {'));
-const dark = tokens(blockAfter('@media (prefers-color-scheme: dark) {\n  :root {'));
-const switchedToDark = tokens(
-  blockAfter('@media (prefers-color-scheme: light) {\n  :root:has(#theme-toggle:checked) {'),
-);
-const switchedToLight = tokens(
-  blockAfter('@media (prefers-color-scheme: dark) {\n  :root:has(#theme-toggle:checked) {'),
-);
+const dark = tokens(blockAt(css.indexOf('@theme {')));
+const light = tokens(blockAt(css.search(/^:root:has\(#theme-toggle:checked\) \{/m)));
 
 describe('theme tokens', () => {
-  it('define the same colors in both schemes', () => {
-    expect(Object.keys(light).length).toBeGreaterThan(5);
-    expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
+  it('define the same colours in the dark default and the light switch', () => {
+    expect(Object.keys(dark).length).toBeGreaterThan(5);
+    expect(Object.keys(light).sort()).toEqual(Object.keys(dark).sort());
   });
 
-  it('switch to exactly the dark tokens on a light system', () => {
-    expect(switchedToDark).toEqual(dark);
-  });
-
-  it('switch to exactly the light tokens on a dark system', () => {
-    expect(switchedToLight).toEqual(light);
+  it('do not follow the system scheme (dark is the default)', () => {
+    expect(css).not.toMatch(/prefers-color-scheme/);
+    expect(dark['--color-bg']).toBe('#060a13');
+    expect(light['--color-bg']).toBe('#ffffff');
   });
 });

@@ -2,23 +2,19 @@ import { expect, sitePages, test } from './fixtures.ts';
 
 const backgrounds = {
   light: 'rgb(255, 255, 255)',
-  dark: 'rgb(11, 17, 32)',
+  dark: 'rgb(6, 10, 19)',
 } as const;
 
 for (const scheme of ['light', 'dark'] as const) {
-  test(`follows prefers-color-scheme: ${scheme}`, async ({ page }) => {
+  test(`is dark by default, even on a ${scheme} system`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/');
-    await expect(page.locator('body')).toHaveCSS('background-color', backgrounds[scheme]);
+    await expect(page.locator('body')).toHaveCSS('background-color', backgrounds.dark);
     const text = await page.locator('body').evaluate((el) => getComputedStyle(el).color);
-    expect(text).not.toBe(backgrounds[scheme]);
+    expect(text).not.toBe(backgrounds.dark);
   });
-}
 
-for (const scheme of ['light', 'dark'] as const) {
-  const other = scheme === 'light' ? 'dark' : 'light';
-
-  test(`the theme switch turns a ${scheme} system page ${other}, by click and by keyboard`, async ({
+  test(`the theme switch turns the page light and back, by click and by keyboard (${scheme} system)`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: scheme });
@@ -28,14 +24,28 @@ for (const scheme of ['light', 'dark'] as const) {
 
     await page.locator('label[for="theme-toggle"]').click();
     await expect(toggle).toBeChecked();
-    await expect(body).toHaveCSS('background-color', backgrounds[other]);
+    await expect(body).toHaveCSS('background-color', backgrounds.light);
 
     await toggle.focus();
     await page.keyboard.press('Space');
     await expect(toggle).not.toBeChecked();
-    await expect(body).toHaveCSS('background-color', backgrounds[scheme]);
+    await expect(body).toHaveCSS('background-color', backgrounds.dark);
   });
 }
+
+test('the SDLC diagram lists the seven stages in order, readable as text', async ({ page }) => {
+  await page.goto('/');
+  const stages = page.locator('section[aria-labelledby="sdlc-heading"] ol > li h3');
+  await expect(stages).toHaveText(['Plan', 'Code', 'Build', 'Test', 'Release', 'Deploy', 'Operate']);
+});
+
+test('the SDLC diagram does not move with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const node = page.locator('.sdlc-node').first();
+  const animation = await node.evaluate((el) => getComputedStyle(el, '::before').animationName);
+  expect(animation).toBe('none');
+});
 
 for (const { path } of sitePages) {
   test(`${path} has no horizontal overflow`, async ({ page }) => {

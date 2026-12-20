@@ -1,0 +1,107 @@
+[
+  {
+    "id": "plan",
+    "order": 1,
+    "icon": "map",
+    "tone": "green",
+    "name": {
+      "en": "Plan",
+      "es": "Planificar"
+    },
+    "control": {
+      "en": "Threat modeling as code",
+      "es": "Modelado de amenazas como código"
+    },
+    "tools": ["OWASP pytm"]
+  },
+  {
+    "id": "code",
+    "order": 2,
+    "icon": "code",
+    "tone": "green",
+    "name": {
+      "en": "Code",
+      "es": "Código"
+    },
+    "control": {
+      "en": "Code and secret scanning on every repository",
+      "es": "Análisis de código y secretos en cada repositorio"
+    },
+    "tools": ["OX Security", "GitHub Advanced Security"]
+  },
+  {
+    "id": "build",
+    "order": 3,
+    "icon": "box",
+    "tone": "cyan",
+    "name": {
+      "en": "Build",
+      "es": "Build"
+    },
+    "control": {
+      "en": "SAST, SCA and SBOM",
+      "es": "SAST, SCA y SBOM"
+    },
+    "tools": ["OpenGrep", "Trivy", "Syft", "Grype"]
+  },
+  {
+    "id": "test",
+    "order": 4,
+    "icon": "flask",
+    "tone": "cyan",
+    "name": {
+      "en": "Test",
+      "es": "Pruebas"
+    },
+    "control": {
+      "en": "DAST and IaC scanning",
+      "es": "DAST y análisis de IaC"
+    },
+    "tools": ["OWASP ZAP", "Trivy"]
+  },
+  {
+    "id": "release",
+    "order": 5,
+    "icon": "tag",
+    "tone": "cyan",
+    "name": {
+      "en": "Release",
+      "es": "Release"
+    },
+    "control": {
+      "en": "Findings triaged in one ASPM",
+      "es": "Hallazgos priorizados en un ASPM"
+    },
+    "tools": ["DefectDojo"]
+  },
+  {
+    "id": "deploy",
+    "order": 6,
+    "icon": "rocket",
+    "tone": "violet",
+    "name": {
+      "en": "Deploy",
+      "es": "Despliegue"
+    },
+    "control": {
+      "en": "Policy as code, OIDC, no long-lived keys",
+      "es": "Políticas como código, OIDC, sin claves fijas"
+    },
+    "tools": ["Terraform", "Azure Policy", "GitHub Actions"]
+  },
+  {
+    "id": "operate",
+    "order": 7,
+    "icon": "activity",
+    "tone": "violet",
+    "name": {
+      "en": "Operate",
+      "es": "Operación"
+    },
+    "control": {
+      "en": "Posture and threat detection",
+      "es": "Postura y detección de amenazas"
+    },
+    "tools": ["Defender for Cloud", "Microsoft Sentinel", "PagerDuty"]
+  }
+]
